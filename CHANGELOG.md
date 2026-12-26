@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `skills/cheems/`, the folder that groups the three Cheems skills.
+- `cheems-talk` skill: the Cheems personality and Doge/Cheems talk in chat, in text only, without emoji.
+- `cheems-git` skill: applies `cheems-talk` to commits, branch names, pull requests, reviews and comments on any Git host, with optional Cheems attribution lines.
+- `cheems-bonk` skill: the bonk meme, sent as picture and text by default. It can be set to text only, and it falls back to text when the picture is missing or a placeholder.
+- README with an overview of the skills, example prompts, and how to link or copy them.
 - `.gitignore` for local agent folders, secrets, packaged skills, evaluation runs, and script, editor and system files.
 - This changelog.
 - MIT license.
