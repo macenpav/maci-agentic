@@ -83,11 +83,35 @@ Links follow later changes to this repository. To copy the skills instead, use `
 
 ## Privacy and security
 
-The skills are plain text instructions. They contain no scripts, hooks or servers, and they collect and send no data.
+The skills are plain text instructions. They contain no scripts, hooks or servers, and they collect and send no data. The script in `scripts/` is only for making releases, and no skill uses it.
 
 ## Support
 
 Report a problem, a question or a security concern in the [GitHub issues](https://github.com/macenpav/maci-agentic/issues).
+
+## Maintaining
+
+The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`. The other files make them installable:
+
+| File | Used by |
+|---|---|
+| `.claude-plugin/plugin.json` and `marketplace.json` | Claude Code, Codex and GitHub Copilot CLI |
+| `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/`. |
+
+Record every change under Unreleased in the [changelog](CHANGELOG.md). Before the first version, `plugin.json` has no version and `gemini-extension.json` has the placeholder `0.0.0`, because Gemini CLI requires one.
+
+`scripts/release.py` keeps these files in step. It needs Python 3.9 or later and changes local files only:
+
+| Command | What it does |
+|---|---|
+| `python3 scripts/release.py check` | Checks that the manifests and the changelog have the same version |
+| `python3 scripts/release.py prepare 0.1.0` | Sets the version everywhere and moves the Unreleased changes under it |
+| `python3 scripts/release.py package` | Builds an archive for Gemini CLI and one for OpenAI in `dist/`, with each skill directly in `skills/`, as both expect |
+| `python3 scripts/release.py set-repository OWNER/NAME` | Changes the repository address in all files |
+
+`package` stops if there are uncommitted changes, or if Git tracks a file that `.gitignore` excludes.
+
+`set-repository` does not change the marketplace name, `maci-agentic`, which the Codex and GitHub Copilot CLI commands use. They keep working with it. To rename it too, change `name` in `.claude-plugin/marketplace.json` and those two commands.
 
 ## License
 

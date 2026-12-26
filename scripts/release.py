@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Prepare a release of the Cheems skills.
+
+This script only changes local files. It never commits, tags, pushes or
+publishes anything. It needs Python 3.9 or later and no other packages.
+
+    python3 scripts/release.py check
+        Check that the versions agree.
+    python3 scripts/release.py prepare 0.1.0
+        Set the version everywhere.
+    python3 scripts/release.py package
+        Build the archives for Gemini CLI and OpenAI.
+    python3 scripts/release.py set-repository OWNER/NAME
+        Change the repository address in all files.
+"""
+
+import argparse
+import datetime
+import json
+import re
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
+ICON = ROOT / ".claude-plugin" / "icon.png"
+MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
+GEMINI = ROOT / "gemini-extension.json"
+CHANGELOG = ROOT / "CHANGELOG.md"
+README = ROOT / "README.md"
+
+# Gemini CLI requires a version, so this one stands for "not released yet".
+# The plugin manifest leaves the version out until the first release.
+UNRELEASED = "0.0.0"
+NOT_RELEASED_NOTE = " No version has been released yet."
+SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+GITHUB = "https://github.com/"
+
+
+class ReleaseError(Exception):
+    pass
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def to_json(data):
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def write_json(path, data):
+    path.write_text(to_json(data), encoding="utf-8")
+
+
+def parse_version(text):
+    match = SEMVER.fullmatch(text)
+    if not match:
+        raise ReleaseError(f"{text!r} is not a version such as 1.2.3")
+    return tuple(int(part) for part in match.groups())
+
+
+def repository():
+    """Return the repository address as OWNER/NAME."""
+    return read_json(PLUGIN)["repository"].removeprefix(GITHUB)
+
+
+def changelog_version():
+    """Return the newest released version in the changelog, or None."""
+    text = CHANGELOG.read_text(encoding="utf-8")
+    match = re.search(r"^## \[(\d[^\]]*)\]", text, re.MULTILINE)
+    return match.group(1) if match else None
+
+
+def check():
+    """Return the current version, or raise if the files disagree."""
+    plugin = read_json(PLUGIN)
+    gemini = read_json(GEMINI)
+    entry = read_json(MARKETPLACE)["plugins"][0]
+    problems = []
+
+    released = changelog_version()
+    current = released or UNRELEASED
+    if plugin.get("version") != released:
+        problems.append(
+            f"plugin.json has version {plugin.get('version')}, "
+            f"the changelog has {released}"
+        )
+    if gemini["version"] != current:
+        problems.append(
+            f"gemini-extension.json has version {gemini['version']}, "
+            f"expected {current}"
+        )
+    if "version" in entry:
+        problems.append("marketplace.json must not repeat the version")
+    for field in ("name", "description"):
+        if not plugin[field] == gemini[field] == entry[field]:
+            problems.append(f"the manifests have different values for {field}")
+    if problems:
+        raise ReleaseError("\n".join(problems))
+    return current
+
+
+def prepare(version, date):
+    current = check()
+    if parse_version(version) <= parse_version(current):
+        raise ReleaseError(f"{version} is not newer than {current}")
+
+    text = CHANGELOG.read_text(encoding="utf-8")
+    match = re.search(
+        r"^## \[Unreleased\]\n(.*?)(?=^## \[|^\[Unreleased\]:)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if not match:
+        raise ReleaseError("the changelog has no Unreleased section and link")
+    if not re.search(r"^- ", match.group(1), re.MULTILINE):
+        raise ReleaseError("the changelog has nothing under Unreleased")
+
+    heading = f"## [Unreleased]\n\n## [{version}] - {date}\n"
+    text = text[: match.start()] + heading + text[match.start(1) :]
+    text = text.replace(NOT_RELEASED_NOTE, "")
+
+    url = GITHUB + repository()
+    if current == UNRELEASED:
+        link = f"{url}/releases/tag/v{version}"
+    else:
+        link = f"{url}/compare/v{current}...v{version}"
+    links = f"[Unreleased]: {url}/compare/v{version}...HEAD\n[{version}]: {link}"
+    text, replaced = re.subn(
+        r"^\[Unreleased\]: .*$", links, text, flags=re.MULTILINE
+    )
+    if replaced != 1:
+        raise ReleaseError("the changelog must have one Unreleased link")
+
+    plugin = {}
+    for key, value in read_json(PLUGIN).items():
+        plugin[key] = value
+        if key == "name":
+            plugin["version"] = version
+    plugin["version"] = version
+    gemini = read_json(GEMINI)
+    gemini["version"] = version
+
+    CHANGELOG.write_text(text, encoding="utf-8")
+    write_json(PLUGIN, plugin)
+    write_json(GEMINI, gemini)
+    check()
+    print(f"Version {version} is set. Review the changes with git diff.")
+
+
+def package():
+    """Build the archives for Gemini CLI and OpenAI's plugin portal.
+
+    Both expect skills/NAME/SKILL.md, so the archives leave out the group
+    folder that the repository uses.
+    """
+    version = check()
+    check_committed()
+    plugin = read_json(PLUGIN)
+    name = plugin["name"]
+    label = "unreleased" if version == UNRELEASED else version
+    skills = skill_files(ROOT / plugin.pop("skills"))
+
+    # The portal does not accept marketplace.json in the archive.
+    manifests = {
+        "gemini": ("gemini-extension.json", read_json(GEMINI)),
+        "openai": (".claude-plugin/plugin.json", plugin),
+    }
+    target_folder = ROOT / "dist"
+    target_folder.mkdir(exist_ok=True)
+    for tool, (manifest_name, manifest) in manifests.items():
+        target = target_folder / f"{name}-{tool}-{label}.zip"
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(manifest_name, to_json(manifest))
+            archive.write(ROOT / "LICENSE", "LICENSE")
+            if tool == "openai":
+                archive.write(ICON, ICON.relative_to(ROOT).as_posix())
+            for archive_name, path in skills.items():
+                archive.write(path, archive_name)
+        print(f"Built {target.relative_to(ROOT)}")
+
+
+def git_files(folder, *options):
+    """List the files in a folder that Git tracks, relative to the folder."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z", *options, "--", "."],
+            cwd=folder,
+            check=True,
+            capture_output=True,
+            encoding="utf-8",
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise ReleaseError(f"Git could not list the files: {error}") from error
+    return [name for name in result.stdout.split("\0") if name]
+
+
+def check_committed():
+    """Raise if an archive could differ from the commit or hold ignored files."""
+    ignored = git_files(ROOT, "-c", "-i", "--exclude-per-directory=.gitignore")
+    if ignored:
+        raise ReleaseError(
+            "Git tracks files that .gitignore excludes: " + ", ".join(ignored)
+        )
+    try:
+        changes = subprocess.run(
+            ["git", "diff", "--quiet", "HEAD", "--"], cwd=ROOT
+        ).returncode
+    except OSError as error:
+        raise ReleaseError(f"Git could not compare the files: {error}") from error
+    if changes:
+        raise ReleaseError("commit or undo your changes first, see git status")
+
+
+def skill_files(group):
+    """Map each file's name in an archive to its path in the repository.
+
+    Only files that Git tracks are included, so that private local files
+    never end up in an archive.
+    """
+    files = {}
+    for name in sorted(git_files(group)):
+        files[f"skills/{name}"] = group / name
+    if not files:
+        raise ReleaseError(f"no skills found in {group}")
+    return files
+
+
+def set_repository(address):
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", address):
+        raise ReleaseError(f"{address!r} is not an address such as OWNER/NAME")
+    old = re.compile(re.escape(repository()) + r"(?![A-Za-z0-9_-])")
+    for path in (README, CHANGELOG, PLUGIN):
+        text = path.read_text(encoding="utf-8")
+        path.write_text(old.sub(address, text), encoding="utf-8")
+    print(f"The address is now {address}. Review the changes with git diff.")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Prepare a release. Nothing is committed, tagged or published."
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("check", help="check that the versions agree")
+    command = commands.add_parser("prepare", help="set the version everywhere")
+    command.add_argument("version", help="the new version, such as 0.1.0")
+    command.add_argument(
+        "--date",
+        type=datetime.date.fromisoformat,
+        default=datetime.date.today(),
+        help="release date as YYYY-MM-DD, today by default",
+    )
+    commands.add_parser("package", help="build the Gemini CLI and OpenAI archives")
+    command = commands.add_parser(
+        "set-repository", help="change the repository address in all files"
+    )
+    command.add_argument("address", help="the new address, as OWNER/NAME")
+    args = parser.parse_args()
+
+    try:
+        if args.command == "check":
+            version = check()
+            state = "no release yet" if version == UNRELEASED else version
+            print(f"The files agree: {state}")
+        elif args.command == "prepare":
+            prepare(args.version, args.date)
+        elif args.command == "package":
+            package()
+        else:
+            set_repository(args.address)
+    except ReleaseError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
