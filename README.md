@@ -103,11 +103,57 @@ Links follow later changes to this repository. To copy the skills instead, use `
 
 ## Privacy and security
 
-The skills are plain text instructions. They contain no scripts, hooks or servers, and they collect and send no data. The only file they ask an agent to open is the picture set for `cheems-bonk`.
+The skills are plain text instructions. They contain no scripts, hooks or servers, and they collect and send no data. The script in `scripts/` is only for making releases, and no skill uses it. The only file they ask an agent to open is the picture set for `cheems-bonk`.
 
 ## Support
 
 Report a problem, a question or a security concern in the [GitHub issues](https://github.com/macenpav/maci-agentic/issues).
+
+## Releasing
+
+The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`. The other files make them installable:
+
+| File | Used by |
+|---|---|
+| `.claude-plugin/plugin.json` and `marketplace.json` | Claude Code, Codex and GitHub Copilot CLI |
+| `gemini-extension.json` | Gemini CLI gallery and extension |
+
+Gemini CLI extensions and OpenAI's portal expect each skill directly in `skills/`, so `scripts/release.py package` builds an archive with that layout for each of them.
+
+Record every change under Unreleased in the [changelog](CHANGELOG.md). Until the first release, `plugin.json` has no version and `gemini-extension.json` has the placeholder `0.0.0`, because Gemini CLI requires one.
+
+`scripts/release.py` keeps the version the same in both manifests and the changelog. It needs Python 3.9 or later. It changes local files only, and never commits, tags or publishes.
+
+1. Set the version and move the Unreleased changes under it:
+
+   ```sh
+   python3 scripts/release.py prepare 0.1.0
+   python3 scripts/release.py check
+   ```
+
+2. Review the changes and merge them through a pull request. For the first release, also update the Installing and Releasing sections of this file, which say that there is no release yet.
+3. Build the archives from the merged `main`. They are written to `dist/`:
+
+   ```sh
+   python3 scripts/release.py package
+   ```
+
+4. Create a GitHub release from `main`, with the version as its tag, such as `v0.1.0`. Attach only `cheems-gemini-0.1.0.zip`: Gemini CLI installs the attached file when there is exactly one, and finds no skills otherwise.
+5. Update the public listings:
+
+   | Listing | What to do |
+   |---|---|
+   | [Claude directory](https://claude.com/docs/plugins/submit) | Submit the repository in the [developer portal](https://claude.ai/directory/manage). It must be public to be published. |
+   | [OpenAI plugin directory](https://developers.openai.com/plugins/guides/submit-claude-plugin) | Upload `cheems-openai-0.1.0.zip` in the [plugin portal](https://platform.openai.com/plugins). It needs a verified identity. |
+   | [Awesome Copilot](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md) | Open an issue with its external plugin form. The repository must be public, and the form asks for the version and its tag or commit. |
+   | [Gemini CLI gallery](https://geminicli.com/docs/extensions/releasing/) | Add the topic `gemini-cli-extension` to the public repository once. The gallery checks tagged repositories every day. |
+   | [skills.sh](https://skills.sh/docs/faq) | Nothing. Skills appear there when people install them with npx. |
+
+To move the project to another repository, update every address in one step:
+
+```sh
+python3 scripts/release.py set-repository OWNER/NAME
+```
 
 ## License
 

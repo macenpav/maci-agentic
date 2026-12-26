@@ -14,8 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cheems-bonk` skill: the bonk meme, sent as picture and text by default. It can be set to text only, and it falls back to text when the picture is missing or a placeholder.
 - Plugin `cheems` with all three skills, and a plugin marketplace, `maci-agentic`, to install it from in Claude Code, Codex and GitHub Copilot CLI.
 - Gemini CLI extension `cheems` with the same skills, installable from the first release on.
+- `scripts/release.py`, which sets the version in the manifests and the changelog, builds the archives for Gemini CLI and OpenAI's plugin portal, and changes the repository address.
 - Plugin icon.
-- README with an overview of the skills, example prompts, and how to install them in each tool or by hand.
+- README with an overview of the skills, example prompts, how to install them in each tool or by hand, and how to make a release.
 - `.gitignore` for local agent folders, secrets, packaged skills, evaluation runs, and script, editor and system files.
 - This changelog.
 - MIT license.
