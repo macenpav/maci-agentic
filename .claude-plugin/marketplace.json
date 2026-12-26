@@ -1,0 +1,14 @@
+{
+  "name": "maci-agentic",
+  "description": "Skills that make a coding agent talk like Cheems",
+  "owner": {
+    "name": "Pavel Macenauer"
+  },
+  "plugins": [
+    {
+      "name": "cheems",
+      "source": "./",
+      "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme"
+    }
+  ]
+}
