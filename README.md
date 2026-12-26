@@ -23,6 +23,48 @@ To use the style in a whole project, add a line such as "Use Cheems talk in chat
 
 ## Installing
 
+All three skills come together. While this repository is private, the commands work only for people who have access to it and whose Git is signed in to GitHub.
+
+### Claude Code
+
+```
+/plugin install cheems --marketplace macenpav/maci-agentic
+```
+
+### Codex
+
+```sh
+codex plugin marketplace add macenpav/maci-agentic
+codex plugin add cheems@maci-agentic
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add macenpav/maci-agentic
+copilot plugin install cheems@maci-agentic
+```
+
+### Gemini CLI
+
+```sh
+gemini skills install https://github.com/macenpav/maci-agentic --path skills/cheems
+```
+
+Google has replaced Gemini CLI with Antigravity CLI for free and Google One accounts. For Antigravity CLI, use npx with `-a antigravity-cli`.
+
+### Other agents, with npx
+
+The [skills](https://github.com/vercel-labs/skills) installer needs Node.js. It supports Cursor and many other agents, and asks which ones to install for:
+
+```sh
+npx skills add macenpav/maci-agentic
+```
+
+The installer sends anonymous usage data. Set `DISABLE_TELEMETRY=1` to turn that off.
+
+### By hand
+
 Agents do not look in `skills/` by themselves. Link or copy the skills into the folder your agent reads:
 
 | Agent | Folder in a project |
@@ -30,7 +72,7 @@ Agents do not look in `skills/` by themselves. Link or copy the skills into the 
 | Codex, Cursor, Gemini CLI, GitHub Copilot | `.agents/skills/` |
 | Claude Code | `.claude/skills/`, or `~/.claude/skills/` for all your projects |
 
-For example, to link them for Claude Code, run this in a clone of this repository:
+For example, to link them for Claude Code instead of installing the plugin, run this in a clone of this repository:
 
 ```sh
 mkdir -p ~/.claude/skills

@@ -1,0 +1,10 @@
+{
+  "name": "cheems",
+  "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme",
+  "author": {
+    "name": "Pavel Macenauer"
+  },
+  "repository": "https://github.com/macenpav/maci-agentic",
+  "license": "MIT",
+  "skills": "./skills/cheems/"
+}
