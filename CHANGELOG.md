@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-27
+
 ### Changed
 
 - The plugin's README no longer has an install command. The repository's README still has them all.
@@ -32,5 +34,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - This changelog.
 - MIT license.
 
-[Unreleased]: https://github.com/macenpav/maci-agentic/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/macenpav/maci-agentic/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/macenpav/maci-agentic/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/macenpav/maci-agentic/releases/tag/0.1.0
