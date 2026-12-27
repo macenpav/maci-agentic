@@ -38,6 +38,8 @@ codex plugin marketplace add macenpav/maci-agentic
 codex plugin add cheems@maci-agentic
 ```
 
+Cheems is not in OpenAI's plugin directory. As of 27 December 2026, OpenAI does not accept plugins that contain only skills, so these commands install it from this repository.
+
 ### GitHub Copilot CLI
 
 ```sh
