@@ -2,9 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). No version has been released yet.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-27
 
 ### Added
 
@@ -21,4 +23,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - This changelog.
 - MIT license.
 
-[Unreleased]: https://github.com/macenpav/maci-agentic/commits/main
+[Unreleased]: https://github.com/macenpav/maci-agentic/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/macenpav/maci-agentic/releases/tag/v0.1.0

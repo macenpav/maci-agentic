@@ -1,5 +1,6 @@
 {
   "name": "cheems",
+  "version": "0.1.0",
   "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme",
   "author": {
     "name": "Pavel Macenauer"
