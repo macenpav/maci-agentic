@@ -1,10 +1,14 @@
 {
   "name": "cheems",
+  "version": "0.1.0",
   "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme",
   "author": {
     "name": "Pavel Macenauer"
   },
   "repository": "https://github.com/macenpav/maci-agentic",
   "license": "MIT",
-  "skills": "./skills/cheems/"
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/macenpav/maci-agentic#readme",
+  "supportUrl": "https://github.com/macenpav/maci-agentic/issues",
+  "skills": "./"
 }

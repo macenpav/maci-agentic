@@ -23,7 +23,7 @@ To use the style in a whole project, add a line such as "Use Cheems talk in chat
 
 ## Installing
 
-All three skills come together. While this repository is private, the commands work only for people who have access to it and whose Git is signed in to GitHub.
+All three skills come together. If a command cannot find the repository, check that your Git is signed in to a GitHub account that has access to it.
 
 ### Claude Code
 
@@ -76,10 +76,10 @@ For example, to link them for Claude Code instead of installing the plugin, run 
 
 ```sh
 mkdir -p ~/.claude/skills
-ln -s "$PWD"/skills/cheems/* ~/.claude/skills/
+ln -s "$PWD"/skills/cheems/cheems-* ~/.claude/skills/
 ```
 
-Links follow later changes to this repository. To copy the skills instead, use `cp -R skills/cheems/*` with the same target folder.
+Links follow later changes to this repository. To copy the skills instead, use `cp -R skills/cheems/cheems-*` with the same target folder.
 
 ## Privacy and security
 
@@ -91,21 +91,21 @@ Report a problem, a question or a security concern in the [GitHub issues](https:
 
 ## Maintaining
 
-The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`. The other files make them installable:
+The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`, which is also the plugin folder: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. These files make the skills installable:
 
 | File | Used by |
 |---|---|
-| `.claude-plugin/plugin.json` and `marketplace.json` | Claude Code, Codex and GitHub Copilot CLI |
+| `.claude-plugin/marketplace.json` and `skills/cheems/.claude-plugin/plugin.json` | Claude Code, Codex and GitHub Copilot CLI |
 | `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/`. |
 
-Record every change under Unreleased in the [changelog](CHANGELOG.md). Before the first version, `plugin.json` has no version and `gemini-extension.json` has the placeholder `0.0.0`, because Gemini CLI requires one.
+Record every change under Unreleased in the [changelog](CHANGELOG.md).
 
 `scripts/release.py` keeps these files in step. It needs Python 3.9 or later and changes local files only:
 
 | Command | What it does |
 |---|---|
 | `python3 scripts/release.py check` | Checks that the manifests and the changelog have the same version |
-| `python3 scripts/release.py prepare 0.1.0` | Sets the version everywhere and moves the Unreleased changes under it |
+| `python3 scripts/release.py prepare 0.2.0` | Sets the version everywhere and moves the Unreleased changes under it |
 | `python3 scripts/release.py package` | Builds an archive for Gemini CLI and one for OpenAI in `dist/`, with each skill directly in `skills/`, as both expect |
 | `python3 scripts/release.py set-repository OWNER/NAME` | Changes the repository address in all files |
 
