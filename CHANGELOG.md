@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Plugin `cheems` with all three skills, and a plugin marketplace, `maci-agentic`, to install it from in Claude Code, Codex and GitHub Copilot CLI.
 - Gemini CLI extension `cheems` with the same skills.
 - `scripts/release.py`, which sets the version in the manifests and the changelog, builds the archives for Gemini CLI and OpenAI, and changes the repository address.
-- Plugin icon.
+- Plugin icon, and links to the documentation and support, for the plugin's directory listing.
 - README with an overview of the skills, example prompts, how to install them in each tool or by hand, and how to maintain the files.
 - `.gitignore` for local agent folders, secrets, packaged skills, evaluation runs, and script, editor and system files.
 - This changelog.

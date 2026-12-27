@@ -23,7 +23,7 @@ To use the style in a whole project, add a line such as "Use Cheems talk in chat
 
 ## Installing
 
-All three skills come together. While this repository is private, the commands work only for people who have access to it and whose Git is signed in to GitHub.
+All three skills come together. If a command cannot find the repository, check that your Git is signed in to a GitHub account that has access to it.
 
 ### Claude Code
 

@@ -26,7 +26,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ROOT = ROOT / "skills" / "cheems"
 PLUGIN = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
-ICON = PLUGIN_ROOT / ".claude-plugin" / "icon.png"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 GEMINI = ROOT / "gemini-extension.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
@@ -39,6 +38,9 @@ UNRELEASED = "0.0.0"
 NOT_RELEASED_NOTE = " No version has been released yet."
 SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 GITHUB = "https://github.com/"
+
+# Fields in plugin.json that only Anthropic's plugin directory reads.
+CLAUDE_FIELDS = ("icon", "documentationUrl", "supportUrl")
 
 
 class ReleaseError(Exception):
@@ -165,6 +167,9 @@ def package():
     name = plugin["name"]
     label = "unreleased" if version == UNRELEASED else version
     skills = skill_files(PLUGIN_ROOT / plugin.pop("skills"))
+    icon = PLUGIN_ROOT / plugin["icon"]
+    for field in CLAUDE_FIELDS:
+        plugin.pop(field, None)
 
     # The portal does not accept marketplace.json in the archive.
     manifests = {
@@ -179,7 +184,7 @@ def package():
             archive.writestr(manifest_name, to_json(manifest))
             archive.write(ROOT / "LICENSE", "LICENSE")
             if tool == "openai":
-                archive.write(ICON, ICON.relative_to(PLUGIN_ROOT).as_posix())
+                archive.write(icon, icon.relative_to(PLUGIN_ROOT).as_posix())
             for archive_name, path in skills.items():
                 archive.write(path, archive_name)
         print(f"Built {target.relative_to(ROOT)}")
