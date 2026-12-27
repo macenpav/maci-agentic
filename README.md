@@ -103,7 +103,7 @@ Report a problem, a question or a security concern in the [GitHub issues](https:
 
 ## Maintaining
 
-The skills live only in `skills/`, in one plugin folder per group. The Cheems plugin is `skills/cheems/`, with each skill in `skills/cheems/skills/`, as the [Agent Plugins](https://agent-plugins.org/specification) format requires: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
+The skills live only in `skills/`, in one plugin folder per group. The Cheems plugin is `skills/cheems/`, with each skill in `skills/cheems/skills/`, as the [Agent Plugins](https://agent-plugins.org/specification) format requires. People who install the plugin get only the plugin folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
 
 | File | Used by |
 |---|---|

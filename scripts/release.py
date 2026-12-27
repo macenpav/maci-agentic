@@ -127,9 +127,12 @@ def check():
     if "version" in entry:
         problems.append("marketplace.json must not repeat the version")
     for field in ("name", "description"):
-        manifests = (plugin, entry, *versioned.values())
-        values = [manifest[field] for manifest in manifests]
-        if len(set(values)) != 1:
+        manifests = (entry, *versioned.values())
+        if any(manifest[field] != plugin[field] for manifest in manifests):
+            problems.append(f"the manifests have different values for {field}")
+    for field in ("author", "license", "repository"):
+        manifests = (versioned[PORTABLE_PLUGIN], versioned[ANTIGRAVITY])
+        if any(manifest[field] != plugin[field] for manifest in manifests):
             problems.append(f"the manifests have different values for {field}")
     listing = read_json(OPENAI_LISTING)
     for field, limit in OPENAI_LIMITS.items():
