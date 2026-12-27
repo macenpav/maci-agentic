@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cheems",
+  "version": "0.1.1",
+  "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme",
+  "author": {
+    "name": "Pavel Macenauer"
+  },
+  "homepage": "https://github.com/macenpav/maci-agentic#readme",
+  "repository": "https://github.com/macenpav/maci-agentic",
+  "license": "MIT",
+  "keywords": [
+    "cheems",
+    "doge",
+    "meme",
+    "tone",
+    "git",
+    "pull-requests"
+  ]
+}

@@ -16,5 +16,5 @@
   "homepage": "https://github.com/macenpav/maci-agentic#readme",
   "repository": "https://github.com/macenpav/maci-agentic",
   "license": "MIT",
-  "skills": "./skills/cheems"
+  "skills": "./skills/cheems/skills"
 }

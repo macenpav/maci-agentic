@@ -27,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ROOT = ROOT / "skills" / "cheems"
 PLUGIN = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+SKILLS = PLUGIN_ROOT / "skills"
+PORTABLE_PLUGIN = PLUGIN_ROOT / "plugin.json"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 GEMINI = ROOT / "gemini-extension.json"
 ANTIGRAVITY = ROOT / ".antigravity-plugin" / "plugin.json"
@@ -36,14 +38,15 @@ PLUGIN_README = PLUGIN_ROOT / "README.md"
 OPENAI_LISTING = ROOT / "scripts" / "openai-listing.json"
 OPENAI_ICON = ROOT / "scripts" / "openai-icon.png"
 
-# Google's tools require a version, so this one stands for "not released yet".
-# The plugin manifest leaves the version out until the first release.
+# Manifests that need a version, so this one stands for "not released yet".
+# The Claude manifest leaves the version out until the first release.
 UNRELEASED = "0.0.0"
+VERSIONED = (PORTABLE_PLUGIN, GEMINI, ANTIGRAVITY)
 NOT_RELEASED_NOTE = " No version has been released yet."
 SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 GITHUB = "https://github.com/"
 
-# Fields in plugin.json that only Anthropic's plugin directory reads.
+# Fields in the Claude manifest that only Anthropic's plugin directory reads.
 CLAUDE_FIELDS = ("icon", "documentationUrl", "supportUrl")
 
 # The longest texts that OpenAI's plugin directory accepts.
@@ -104,7 +107,7 @@ def changelog_version():
 def check():
     """Return the current version, or raise if the files disagree."""
     plugin = read_json(PLUGIN)
-    google = {path: read_json(path) for path in (GEMINI, ANTIGRAVITY)}
+    versioned = {path: read_json(path) for path in VERSIONED}
     entry = read_json(MARKETPLACE)["plugins"][0]
     problems = []
 
@@ -112,10 +115,10 @@ def check():
     current = released or UNRELEASED
     if plugin.get("version") != released:
         problems.append(
-            f"plugin.json has version {plugin.get('version')}, "
+            f"{PLUGIN.relative_to(ROOT)} has version {plugin.get('version')}, "
             f"the changelog has {released}"
         )
-    for path, manifest in google.items():
+    for path, manifest in versioned.items():
         if manifest["version"] != current:
             problems.append(
                 f"{path.relative_to(ROOT)} has version {manifest['version']}, "
@@ -124,7 +127,8 @@ def check():
     if "version" in entry:
         problems.append("marketplace.json must not repeat the version")
     for field in ("name", "description"):
-        values = [manifest[field] for manifest in (plugin, entry, *google.values())]
+        manifests = (plugin, entry, *versioned.values())
+        values = [manifest[field] for manifest in manifests]
         if len(set(values)) != 1:
             problems.append(f"the manifests have different values for {field}")
     listing = read_json(OPENAI_LISTING)
@@ -206,7 +210,7 @@ def prepare(version, date):
 
     CHANGELOG.write_text(text, encoding="utf-8")
     write_json(PLUGIN, plugin)
-    for path in (GEMINI, ANTIGRAVITY):
+    for path in VERSIONED:
         write_json(path, {**read_json(path), "version": version})
     check()
     print(f"Version {version} is set. Review the changes with git diff.")
@@ -215,15 +219,15 @@ def prepare(version, date):
 def package():
     """Build the archives for Gemini CLI and OpenAI's plugin portal.
 
-    Both expect skills/NAME/SKILL.md, so the archives leave out the group
-    folder that the repository uses.
+    Both expect the manifest and skills/NAME/SKILL.md at the top, so the
+    archives leave out the plugin folder that the repository uses.
     """
     version = check()
     check_committed()
     plugin = read_json(PLUGIN)
     name = plugin["name"]
     label = "unreleased" if version == UNRELEASED else version
-    skills = skill_files(PLUGIN_ROOT / plugin["skills"])
+    skills = skill_files()
     icon_name = "assets/icon.png"
 
     manifests = {
@@ -276,19 +280,15 @@ def check_committed():
         raise ReleaseError("commit or undo your changes first, see git status")
 
 
-def skill_files(group):
+def skill_files():
     """Map each skill file's name in an archive to its path in the repository.
 
     Only files that Git tracks are included, so that private local files
     never end up in an archive.
     """
-    files = {}
-    for name in sorted(git_files(group)):
-        # The group folder also holds the plugin's own files, such as its README.
-        if (group / Path(name).parts[0] / "SKILL.md").is_file():
-            files[f"skills/{name}"] = group / name
+    files = {f"skills/{name}": SKILLS / name for name in sorted(git_files(SKILLS))}
     if not files:
-        raise ReleaseError(f"no skills found in {group}")
+        raise ReleaseError(f"no skills found in {SKILLS}")
     return files
 
 
@@ -296,7 +296,14 @@ def set_repository(address):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", address):
         raise ReleaseError(f"{address!r} is not an address such as OWNER/NAME")
     old = re.compile(re.escape(repository()) + r"(?![A-Za-z0-9_-])")
-    for path in (README, PLUGIN_README, CHANGELOG, PLUGIN, ANTIGRAVITY):
+    for path in (
+        README,
+        PLUGIN_README,
+        CHANGELOG,
+        PLUGIN,
+        PORTABLE_PLUGIN,
+        ANTIGRAVITY,
+    ):
         text = path.read_text(encoding="utf-8")
         path.write_text(old.sub(address, text), encoding="utf-8")
     print(f"The address is now {address}. Review the changes with git diff.")

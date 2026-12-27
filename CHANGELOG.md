@@ -9,9 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - A manifest for Antigravity, `.antigravity-plugin/plugin.json`, and the command to install the plugin there.
+- A manifest in the open Agent Plugins 1.0.0 format, `skills/cheems/plugin.json`, for GitHub Copilot CLI and other clients of that format.
 
 ### Changed
 
+- Each skill is now in `skills/cheems/skills/`, where the Agent Plugins format expects it. If you linked the skills by hand, link them again.
 - The README installs the Gemini CLI extension from the latest release, in place of the separate skills.
 - The OpenAI archive that `scripts/release.py` builds now has a Codex manifest with the listing texts from `scripts/openai-listing.json`, and a smaller icon, `scripts/openai-icon.png`.
 - The README says why the plugin is not in OpenAI's directory and that Codex installs it from this repository.

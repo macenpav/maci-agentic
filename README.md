@@ -4,9 +4,9 @@ Skills that make a coding agent talk like Cheems, the timid Shiba Inu from the D
 
 | Skill | What it does |
 |---|---|
-| [cheems-talk](skills/cheems/cheems-talk/SKILL.md) | The Cheems personality and Doge/Cheems talk in chat |
-| [cheems-git](skills/cheems/cheems-git/SKILL.md) | Applies cheems-talk to commits, branches and pull requests, so it needs cheems-talk too |
-| [cheems-bonk](skills/cheems/cheems-bonk/SKILL.md) | The bonk meme in chat |
+| [cheems-talk](skills/cheems/skills/cheems-talk/SKILL.md) | The Cheems personality and Doge/Cheems talk in chat |
+| [cheems-git](skills/cheems/skills/cheems-git/SKILL.md) | Applies cheems-talk to commits, branches and pull requests, so it needs cheems-talk too |
+| [cheems-bonk](skills/cheems/skills/cheems-bonk/SKILL.md) | The bonk meme in chat |
 
 All three skills use text only: no pictures and no emoji. They follow the open [Agent Skills](https://agentskills.io/specification) format, so any coding agent that supports it can use them.
 
@@ -88,10 +88,10 @@ For example, to link them for Claude Code instead of installing the plugin, run 
 
 ```sh
 mkdir -p ~/.claude/skills
-ln -s "$PWD"/skills/cheems/cheems-* ~/.claude/skills/
+ln -s "$PWD"/skills/cheems/skills/cheems-* ~/.claude/skills/
 ```
 
-Links follow later changes to this repository. To copy the skills instead, use `cp -R skills/cheems/cheems-*` with the same target folder.
+Links follow later changes to this repository. To copy the skills instead, use `cp -R skills/cheems/skills/cheems-*` with the same target folder.
 
 ## Privacy and security
 
@@ -103,14 +103,16 @@ Report a problem, a question or a security concern in the [GitHub issues](https:
 
 ## Maintaining
 
-The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`, which is also the plugin folder: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
+The skills live only in `skills/`, in one plugin folder per group. The Cheems plugin is `skills/cheems/`, with each skill in `skills/cheems/skills/`, as the [Agent Plugins](https://agent-plugins.org/specification) format requires: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
 
 | File | Used by |
 |---|---|
-| `.claude-plugin/marketplace.json` and `skills/cheems/.claude-plugin/plugin.json` | Claude Code, Codex and GitHub Copilot CLI |
+| `.claude-plugin/marketplace.json` | Claude Code, Codex and GitHub Copilot CLI, to find the plugin |
+| `skills/cheems/.claude-plugin/plugin.json` | Claude Code |
+| `skills/cheems/plugin.json` | GitHub Copilot CLI and other clients of the Agent Plugins format. It targets version 1.0.0, which allows no fields of its own, so the icon is only in the Claude file. |
 | `scripts/openai-listing.json` and `openai-icon.png` | OpenAI, for the texts and the icon of the listing. `package` puts them in the OpenAI archive. The icon is a smaller copy of the plugin icon, because OpenAI allows at most 1 MiB. |
-| `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/`. Attach that archive to each GitHub release, and no other file, so that Gemini CLI picks it. |
-| `.antigravity-plugin/plugin.json` | Antigravity. It names `skills/cheems/` as the skills folder, so a plain clone works, and uses the same small icon as OpenAI. |
+| `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/skills/`. Attach that archive to each GitHub release, and no other file, so that Gemini CLI picks it. |
+| `.antigravity-plugin/plugin.json` | Antigravity. It names `skills/cheems/skills/` as the skills folder, so a plain clone works, and uses the same small icon as OpenAI. |
 
 Record every change under Unreleased in the [changelog](CHANGELOG.md).
 
