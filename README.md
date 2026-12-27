@@ -50,8 +50,10 @@ copilot plugin install cheems@maci-agentic
 ### Gemini CLI
 
 ```sh
-gemini skills install https://github.com/macenpav/maci-agentic --path skills/cheems
+gemini extensions install https://github.com/macenpav/maci-agentic
 ```
+
+This installs the archive of the latest release. If Gemini CLI cannot download it and offers to use `git clone` instead, decline and try again later, because it does not find the skills in a clone.
 
 Google has replaced Gemini CLI with Antigravity CLI for free and Google One accounts.
 
@@ -107,7 +109,7 @@ The skills live only in `skills/`, in one folder per group. The Cheems skills ar
 |---|---|
 | `.claude-plugin/marketplace.json` and `skills/cheems/.claude-plugin/plugin.json` | Claude Code, Codex and GitHub Copilot CLI |
 | `scripts/openai-listing.json` and `openai-icon.png` | OpenAI, for the texts and the icon of the listing. `package` puts them in the OpenAI archive. The icon is a smaller copy of the plugin icon, because OpenAI allows at most 1 MiB. |
-| `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/`. |
+| `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/`. Attach that archive to each GitHub release, and no other file, so that Gemini CLI picks it. |
 | `.antigravity-plugin/plugin.json` | Antigravity. It names `skills/cheems/` as the skills folder, so a plain clone works, and uses the same small icon as OpenAI. |
 
 Record every change under Unreleased in the [changelog](CHANGELOG.md).

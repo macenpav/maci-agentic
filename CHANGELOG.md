@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The README installs the Gemini CLI extension from the latest release, in place of the separate skills.
 - The OpenAI archive that `scripts/release.py` builds now has a Codex manifest with the listing texts from `scripts/openai-listing.json`, and a smaller icon, `scripts/openai-icon.png`.
 - The README says why the plugin is not in OpenAI's directory and that Codex installs it from this repository.
 
