@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Each skill is now in `skills/cheems/skills/`, where the Agent Plugins format expects it. If you linked the skills by hand, link them again.
 - The README installs the Gemini CLI extension from the latest release, in place of the separate skills.
 - The OpenAI archive that `scripts/release.py` builds now has a Codex manifest with the listing texts from `scripts/openai-listing.json`, and a smaller icon, `scripts/openai-icon.png`.
-- The README says why the plugin is not in OpenAI's directory and that Codex installs it from this repository.
+- The README explains how to install, use and change the skills, and no longer how to release them.
 
 ## [0.1.1] - 2026-12-27
 

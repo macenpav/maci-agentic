@@ -38,8 +38,6 @@ codex plugin marketplace add macenpav/maci-agentic
 codex plugin add cheems@maci-agentic
 ```
 
-Cheems is not in OpenAI's plugin directory. As of 27 December 2026, OpenAI does not accept plugins that contain only skills, so these commands install it from this repository.
-
 ### GitHub Copilot CLI
 
 ```sh
@@ -101,33 +99,9 @@ The skills are plain text instructions. They contain no scripts, hooks or server
 
 Report a problem, a question or a security concern in the [GitHub issues](https://github.com/macenpav/maci-agentic/issues).
 
-## Maintaining
+## Contributing
 
-The skills live only in `skills/`, in one plugin folder per group. The Cheems plugin is `skills/cheems/`, with each skill in `skills/cheems/skills/`, as the [Agent Plugins](https://agent-plugins.org/specification) format requires. People who install the plugin get only the plugin folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
-
-| File | Used by |
-|---|---|
-| `.claude-plugin/marketplace.json` | Claude Code, Codex and GitHub Copilot CLI, to find the plugin |
-| `skills/cheems/.claude-plugin/plugin.json` | Claude Code |
-| `skills/cheems/plugin.json` | GitHub Copilot CLI and other clients of the Agent Plugins format. It targets version 1.0.0, which allows no fields of its own, so the icon is only in the Claude file. |
-| `scripts/openai-listing.json` and `openai-icon.png` | OpenAI, for the texts and the icon of the listing. `package` puts them in the OpenAI archive. The icon is a smaller copy of the plugin icon, because OpenAI allows at most 1 MiB. |
-| `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/skills/`. Attach that archive to each GitHub release, and no other file, so that Gemini CLI picks it. |
-| `.antigravity-plugin/plugin.json` | Antigravity. It names `skills/cheems/skills/` as the skills folder, so a plain clone works, and uses the same small icon as OpenAI. |
-
-Record every change under Unreleased in the [changelog](CHANGELOG.md).
-
-`scripts/release.py` keeps these files in step. It needs Python 3.9 or later and changes local files only:
-
-| Command | What it does |
-|---|---|
-| `python3 scripts/release.py check` | Checks that the manifests and the changelog have the same version, and that the OpenAI texts and icon are within the limits |
-| `python3 scripts/release.py prepare 0.2.0` | Sets the version everywhere and moves the Unreleased changes under it |
-| `python3 scripts/release.py package` | Builds an archive for Gemini CLI and one for OpenAI in `dist/`, with each skill directly in `skills/`, as both expect |
-| `python3 scripts/release.py set-repository OWNER/NAME` | Changes the repository address in all files |
-
-`package` stops if there are uncommitted changes, or if Git tracks a file that `.gitignore` excludes.
-
-`set-repository` does not change the marketplace name, `maci-agentic`, which the Codex and GitHub Copilot CLI commands use. They keep working with it. To rename it too, change `name` in `.claude-plugin/marketplace.json` and those two commands.
+Each skill is one `SKILL.md` file in `skills/cheems/skills/`. Record every change under Unreleased in the [changelog](CHANGELOG.md), and run `python3 scripts/release.py check` to see that the manifests agree.
 
 ## License
 
