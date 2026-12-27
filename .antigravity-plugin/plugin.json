@@ -1,0 +1,20 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "cheems",
+  "displayName": "Cheems",
+  "version": "0.1.1",
+  "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme",
+  "logo": "scripts/openai-icon.png",
+  "suggestedPrompts": [
+    "Use Cheems talk in this chat",
+    "Commit this with a Cheems commit message",
+    "Write a Cheems pull request description for this branch"
+  ],
+  "author": {
+    "name": "Pavel Macenauer"
+  },
+  "homepage": "https://github.com/macenpav/maci-agentic#readme",
+  "repository": "https://github.com/macenpav/maci-agentic",
+  "license": "MIT",
+  "skills": "./skills/cheems/skills"
+}

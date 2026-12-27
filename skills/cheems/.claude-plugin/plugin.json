@@ -9,6 +9,5 @@
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/macenpav/maci-agentic#readme",
-  "supportUrl": "https://github.com/macenpav/maci-agentic/issues",
-  "skills": "./"
+  "supportUrl": "https://github.com/macenpav/maci-agentic/issues"
 }

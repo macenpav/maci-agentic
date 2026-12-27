@@ -18,6 +18,7 @@ import argparse
 import datetime
 import json
 import re
+import struct
 import subprocess
 import sys
 import zipfile
@@ -26,21 +27,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ROOT = ROOT / "skills" / "cheems"
 PLUGIN = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+SKILLS = PLUGIN_ROOT / "skills"
+PORTABLE_PLUGIN = PLUGIN_ROOT / "plugin.json"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 GEMINI = ROOT / "gemini-extension.json"
+ANTIGRAVITY = ROOT / ".antigravity-plugin" / "plugin.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 README = ROOT / "README.md"
 PLUGIN_README = PLUGIN_ROOT / "README.md"
+OPENAI_LISTING = ROOT / "scripts" / "openai-listing.json"
+OPENAI_ICON = ROOT / "scripts" / "openai-icon.png"
 
-# Gemini CLI requires a version, so this one stands for "not released yet".
-# The plugin manifest leaves the version out until the first release.
+# Manifests that need a version, so this one stands for "not released yet".
+# The Claude manifest leaves the version out until the first release.
 UNRELEASED = "0.0.0"
+VERSIONED = (PORTABLE_PLUGIN, GEMINI, ANTIGRAVITY)
 NOT_RELEASED_NOTE = " No version has been released yet."
 SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 GITHUB = "https://github.com/"
 
-# Fields in plugin.json that only Anthropic's plugin directory reads.
+# Fields in the Claude manifest that only Anthropic's plugin directory reads.
 CLAUDE_FIELDS = ("icon", "documentationUrl", "supportUrl")
+
+# The longest texts that OpenAI's plugin directory accepts.
+OPENAI_LIMITS = {
+    "displayName": 30,
+    "shortDescription": 30,
+    "longDescription": 4000,
+}
+
+# OpenAI's limits for the icon, which are lower than the plugin icon needs.
+OPENAI_ICON_PIXELS = 1024
+OPENAI_ICON_BYTES = 1024 * 1024
 
 
 class ReleaseError(Exception):
@@ -71,6 +89,14 @@ def repository():
     return read_json(PLUGIN)["repository"].removeprefix(GITHUB)
 
 
+def png_size(path):
+    """Return the width and height of a PNG image."""
+    header = path.read_bytes()[:24]
+    if header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ReleaseError(f"{path.name} is not a PNG image")
+    return struct.unpack(">II", header[16:24])
+
+
 def changelog_version():
     """Return the newest released version in the changelog, or None."""
     text = CHANGELOG.read_text(encoding="utf-8")
@@ -81,7 +107,7 @@ def changelog_version():
 def check():
     """Return the current version, or raise if the files disagree."""
     plugin = read_json(PLUGIN)
-    gemini = read_json(GEMINI)
+    versioned = {path: read_json(path) for path in VERSIONED}
     entry = read_json(MARKETPLACE)["plugins"][0]
     problems = []
 
@@ -89,22 +115,61 @@ def check():
     current = released or UNRELEASED
     if plugin.get("version") != released:
         problems.append(
-            f"plugin.json has version {plugin.get('version')}, "
+            f"{PLUGIN.relative_to(ROOT)} has version {plugin.get('version')}, "
             f"the changelog has {released}"
         )
-    if gemini["version"] != current:
-        problems.append(
-            f"gemini-extension.json has version {gemini['version']}, "
-            f"expected {current}"
-        )
+    for path, manifest in versioned.items():
+        if manifest["version"] != current:
+            problems.append(
+                f"{path.relative_to(ROOT)} has version {manifest['version']}, "
+                f"expected {current}"
+            )
     if "version" in entry:
         problems.append("marketplace.json must not repeat the version")
     for field in ("name", "description"):
-        if not plugin[field] == gemini[field] == entry[field]:
+        manifests = (entry, *versioned.values())
+        if any(manifest[field] != plugin[field] for manifest in manifests):
             problems.append(f"the manifests have different values for {field}")
+    for field in ("author", "license", "repository"):
+        manifests = (versioned[PORTABLE_PLUGIN], versioned[ANTIGRAVITY])
+        if any(manifest[field] != plugin[field] for manifest in manifests):
+            problems.append(f"the manifests have different values for {field}")
+    listing = read_json(OPENAI_LISTING)
+    for field, limit in OPENAI_LIMITS.items():
+        if not 0 < len(listing[field]) <= limit:
+            problems.append(
+                f"{OPENAI_LISTING.name}: {field} must have 1 to {limit} characters"
+            )
+    width, height = png_size(OPENAI_ICON)
+    if (
+        width != height
+        or width > OPENAI_ICON_PIXELS
+        or OPENAI_ICON.stat().st_size > OPENAI_ICON_BYTES
+    ):
+        problems.append(
+            f"{OPENAI_ICON.name} must be square, with at most "
+            f"{OPENAI_ICON_PIXELS} pixels per side and 1 MiB"
+        )
     if problems:
         raise ReleaseError("\n".join(problems))
     return current
+
+
+def openai_manifest(plugin, icon_name):
+    """Return the manifest for OpenAI, made from plugin.json and the listing."""
+    manifest = {
+        key: value for key, value in plugin.items() if key not in CLAUDE_FIELDS
+    }
+    manifest["skills"] = "./skills/"
+    manifest["interface"] = {
+        **read_json(OPENAI_LISTING),
+        "developerName": plugin["author"]["name"],
+        "websiteURL": plugin["repository"],
+        "supportURL": plugin["supportUrl"],
+        "composerIcon": f"./{icon_name}",
+        "logo": f"./{icon_name}",
+    }
+    return manifest
 
 
 def prepare(version, date):
@@ -145,12 +210,11 @@ def prepare(version, date):
         if key == "name":
             plugin["version"] = version
     plugin["version"] = version
-    gemini = read_json(GEMINI)
-    gemini["version"] = version
 
     CHANGELOG.write_text(text, encoding="utf-8")
     write_json(PLUGIN, plugin)
-    write_json(GEMINI, gemini)
+    for path in VERSIONED:
+        write_json(path, {**read_json(path), "version": version})
     check()
     print(f"Version {version} is set. Review the changes with git diff.")
 
@@ -158,23 +222,20 @@ def prepare(version, date):
 def package():
     """Build the archives for Gemini CLI and OpenAI's plugin portal.
 
-    Both expect skills/NAME/SKILL.md, so the archives leave out the group
-    folder that the repository uses.
+    Both expect the manifest and skills/NAME/SKILL.md at the top, so the
+    archives leave out the plugin folder that the repository uses.
     """
     version = check()
     check_committed()
     plugin = read_json(PLUGIN)
     name = plugin["name"]
     label = "unreleased" if version == UNRELEASED else version
-    skills = skill_files(PLUGIN_ROOT / plugin.pop("skills"))
-    icon = PLUGIN_ROOT / plugin["icon"]
-    for field in CLAUDE_FIELDS:
-        plugin.pop(field, None)
+    skills = skill_files()
+    icon_name = "assets/icon.png"
 
-    # The portal does not accept marketplace.json in the archive.
     manifests = {
         "gemini": ("gemini-extension.json", read_json(GEMINI)),
-        "openai": (".claude-plugin/plugin.json", plugin),
+        "openai": (".codex-plugin/plugin.json", openai_manifest(plugin, icon_name)),
     }
     target_folder = ROOT / "dist"
     target_folder.mkdir(exist_ok=True)
@@ -184,7 +245,7 @@ def package():
             archive.writestr(manifest_name, to_json(manifest))
             archive.write(ROOT / "LICENSE", "LICENSE")
             if tool == "openai":
-                archive.write(icon, icon.relative_to(PLUGIN_ROOT).as_posix())
+                archive.write(OPENAI_ICON, icon_name)
             for archive_name, path in skills.items():
                 archive.write(path, archive_name)
         print(f"Built {target.relative_to(ROOT)}")
@@ -222,19 +283,15 @@ def check_committed():
         raise ReleaseError("commit or undo your changes first, see git status")
 
 
-def skill_files(group):
+def skill_files():
     """Map each skill file's name in an archive to its path in the repository.
 
     Only files that Git tracks are included, so that private local files
     never end up in an archive.
     """
-    files = {}
-    for name in sorted(git_files(group)):
-        # The group folder also holds the plugin's own files, such as its README.
-        if (group / Path(name).parts[0] / "SKILL.md").is_file():
-            files[f"skills/{name}"] = group / name
+    files = {f"skills/{name}": SKILLS / name for name in sorted(git_files(SKILLS))}
     if not files:
-        raise ReleaseError(f"no skills found in {group}")
+        raise ReleaseError(f"no skills found in {SKILLS}")
     return files
 
 
@@ -242,7 +299,14 @@ def set_repository(address):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", address):
         raise ReleaseError(f"{address!r} is not an address such as OWNER/NAME")
     old = re.compile(re.escape(repository()) + r"(?![A-Za-z0-9_-])")
-    for path in (README, PLUGIN_README, CHANGELOG, PLUGIN):
+    for path in (
+        README,
+        PLUGIN_README,
+        CHANGELOG,
+        PLUGIN,
+        PORTABLE_PLUGIN,
+        ANTIGRAVITY,
+    ):
         text = path.read_text(encoding="utf-8")
         path.write_text(old.sub(address, text), encoding="utf-8")
     print(f"The address is now {address}. Review the changes with git diff.")
