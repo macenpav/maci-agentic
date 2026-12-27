@@ -91,7 +91,7 @@ Report a problem, a question or a security concern in the [GitHub issues](https:
 
 ## Maintaining
 
-The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`, which is also the plugin folder: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. These files make the skills installable:
+The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`, which is also the plugin folder: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
 
 | File | Used by |
 |---|---|
