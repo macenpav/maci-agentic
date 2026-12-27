@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The OpenAI archive that `scripts/release.py` builds now has a Codex manifest with the listing texts from `scripts/openai-listing.json`, and a smaller icon, `scripts/openai-icon.png`.
+
 ## [0.1.1] - 2026-12-27
 
 ### Changed

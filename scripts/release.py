@@ -18,6 +18,7 @@ import argparse
 import datetime
 import json
 import re
+import struct
 import subprocess
 import sys
 import zipfile
@@ -31,6 +32,8 @@ GEMINI = ROOT / "gemini-extension.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 README = ROOT / "README.md"
 PLUGIN_README = PLUGIN_ROOT / "README.md"
+OPENAI_LISTING = ROOT / "scripts" / "openai-listing.json"
+OPENAI_ICON = ROOT / "scripts" / "openai-icon.png"
 
 # Gemini CLI requires a version, so this one stands for "not released yet".
 # The plugin manifest leaves the version out until the first release.
@@ -41,6 +44,17 @@ GITHUB = "https://github.com/"
 
 # Fields in plugin.json that only Anthropic's plugin directory reads.
 CLAUDE_FIELDS = ("icon", "documentationUrl", "supportUrl")
+
+# The longest texts that OpenAI's plugin directory accepts.
+OPENAI_LIMITS = {
+    "displayName": 30,
+    "shortDescription": 30,
+    "longDescription": 4000,
+}
+
+# OpenAI's limits for the icon, which are lower than the plugin icon needs.
+OPENAI_ICON_PIXELS = 1024
+OPENAI_ICON_BYTES = 1024 * 1024
 
 
 class ReleaseError(Exception):
@@ -69,6 +83,14 @@ def parse_version(text):
 def repository():
     """Return the repository address as OWNER/NAME."""
     return read_json(PLUGIN)["repository"].removeprefix(GITHUB)
+
+
+def png_size(path):
+    """Return the width and height of a PNG image."""
+    header = path.read_bytes()[:24]
+    if header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ReleaseError(f"{path.name} is not a PNG image")
+    return struct.unpack(">II", header[16:24])
 
 
 def changelog_version():
@@ -102,9 +124,42 @@ def check():
     for field in ("name", "description"):
         if not plugin[field] == gemini[field] == entry[field]:
             problems.append(f"the manifests have different values for {field}")
+    listing = read_json(OPENAI_LISTING)
+    for field, limit in OPENAI_LIMITS.items():
+        if not 0 < len(listing[field]) <= limit:
+            problems.append(
+                f"{OPENAI_LISTING.name}: {field} must have 1 to {limit} characters"
+            )
+    width, height = png_size(OPENAI_ICON)
+    if (
+        width != height
+        or width > OPENAI_ICON_PIXELS
+        or OPENAI_ICON.stat().st_size > OPENAI_ICON_BYTES
+    ):
+        problems.append(
+            f"{OPENAI_ICON.name} must be square, with at most "
+            f"{OPENAI_ICON_PIXELS} pixels per side and 1 MiB"
+        )
     if problems:
         raise ReleaseError("\n".join(problems))
     return current
+
+
+def openai_manifest(plugin, icon_name):
+    """Return the manifest for OpenAI, made from plugin.json and the listing."""
+    manifest = {
+        key: value for key, value in plugin.items() if key not in CLAUDE_FIELDS
+    }
+    manifest["skills"] = "./skills/"
+    manifest["interface"] = {
+        **read_json(OPENAI_LISTING),
+        "developerName": plugin["author"]["name"],
+        "websiteURL": plugin["repository"],
+        "supportURL": plugin["supportUrl"],
+        "composerIcon": f"./{icon_name}",
+        "logo": f"./{icon_name}",
+    }
+    return manifest
 
 
 def prepare(version, date):
@@ -166,15 +221,12 @@ def package():
     plugin = read_json(PLUGIN)
     name = plugin["name"]
     label = "unreleased" if version == UNRELEASED else version
-    skills = skill_files(PLUGIN_ROOT / plugin.pop("skills"))
-    icon = PLUGIN_ROOT / plugin["icon"]
-    for field in CLAUDE_FIELDS:
-        plugin.pop(field, None)
+    skills = skill_files(PLUGIN_ROOT / plugin["skills"])
+    icon_name = "assets/icon.png"
 
-    # The portal does not accept marketplace.json in the archive.
     manifests = {
         "gemini": ("gemini-extension.json", read_json(GEMINI)),
-        "openai": (".claude-plugin/plugin.json", plugin),
+        "openai": (".codex-plugin/plugin.json", openai_manifest(plugin, icon_name)),
     }
     target_folder = ROOT / "dist"
     target_folder.mkdir(exist_ok=True)
@@ -184,7 +236,7 @@ def package():
             archive.writestr(manifest_name, to_json(manifest))
             archive.write(ROOT / "LICENSE", "LICENSE")
             if tool == "openai":
-                archive.write(icon, icon.relative_to(PLUGIN_ROOT).as_posix())
+                archive.write(OPENAI_ICON, icon_name)
             for archive_name, path in skills.items():
                 archive.write(path, archive_name)
         print(f"Built {target.relative_to(ROOT)}")

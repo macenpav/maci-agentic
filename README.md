@@ -96,6 +96,7 @@ The skills live only in `skills/`, in one folder per group. The Cheems skills ar
 | File | Used by |
 |---|---|
 | `.claude-plugin/marketplace.json` and `skills/cheems/.claude-plugin/plugin.json` | Claude Code, Codex and GitHub Copilot CLI |
+| `scripts/openai-listing.json` and `openai-icon.png` | OpenAI, for the texts and the icon of the listing. `package` puts them in the OpenAI archive. The icon is a smaller copy of the plugin icon, because OpenAI allows at most 1 MiB. |
 | `gemini-extension.json` | Gemini CLI, as an extension. This works only from the archive that `package` builds, because Gemini CLI does not look in `skills/cheems/`. |
 
 Record every change under Unreleased in the [changelog](CHANGELOG.md).
@@ -104,7 +105,7 @@ Record every change under Unreleased in the [changelog](CHANGELOG.md).
 
 | Command | What it does |
 |---|---|
-| `python3 scripts/release.py check` | Checks that the manifests and the changelog have the same version |
+| `python3 scripts/release.py check` | Checks that the manifests and the changelog have the same version, and that the OpenAI texts and icon are within the limits |
 | `python3 scripts/release.py prepare 0.2.0` | Sets the version everywhere and moves the Unreleased changes under it |
 | `python3 scripts/release.py package` | Builds an archive for Gemini CLI and one for OpenAI in `dist/`, with each skill directly in `skills/`, as both expect |
 | `python3 scripts/release.py set-repository OWNER/NAME` | Changes the repository address in all files |

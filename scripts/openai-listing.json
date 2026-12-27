@@ -1,0 +1,16 @@
+{
+  "displayName": "Cheems",
+  "shortDescription": "Make your agent talk Cheems",
+  "longDescription": "Three skills that make your agent talk like Cheems, the timid Shiba Inu from the Doge memes, without getting in the way of the work.\n\nCheems talk changes the tone of chat replies. Cheems git uses the same style for commit messages, branch names, pull requests, reviews and issues. Cheems bonk answers a silly bug with the bonk meme, as text only.\n\nCode, documentation, commands and error messages stay in normal English, and serious news is stated plainly first. The skills are plain text instructions: they run nothing, and they collect and send no data.",
+  "category": "Entertainment",
+  "capabilities": [
+    "Cheems talk in chat",
+    "Cheems style for commits and pull requests",
+    "Bonk meme as text"
+  ],
+  "defaultPrompt": [
+    "Use Cheems talk in this chat.",
+    "Write a Cheems commit message for my changes.",
+    "Bonk the slowest loop in this code."
+  ]
+}
