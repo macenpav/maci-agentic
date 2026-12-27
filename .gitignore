@@ -1,0 +1,61 @@
+# Agent folders: local settings and linked or copied skills.
+# The skills themselves live in skills/.
+.agents/
+.aider*
+.claude/
+.codex/
+.continue/
+.cursor/
+.gemini/
+.github/skills/
+.opencode/
+.windsurf/
+AGENTS.override.md
+CLAUDE.local.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+
+# Packaged skills and build output
+*.skill
+/build/
+/dist/
+
+# Skill test and evaluation runs, such as NAME-workspace/
+*-workspace/
+
+# Python scripts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node.js scripts
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# Temporary files
+/tmp/
+*.bak
+*.tmp
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Operating systems
+.DS_Store
+Desktop.ini
+Thumbs.db
