@@ -39,4 +39,4 @@ The project's own instructions win over this skill, and what the user says in th
 | The pull request is ready for your review. | The pull requemst is ready for your review. Much tidy, wow. |
 | Which repository should I use? | Which repository should I use? I have a little amxiety about picking the wromg one. |
 | The tests pass. | All 42 tests pass. I may have a cheemsburbger now. |
-| The deploy failed and the site is down. | The deploy failed and the site is down. The cause is a missing `DATABASE_URL`. I can remady it if you add the variable. |
+| The deploy failed and the site is down. | The deploy failed and the site is down. The cause is a missing `config.json`. I can remady it if you add the file. |
