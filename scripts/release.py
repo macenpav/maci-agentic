@@ -129,10 +129,10 @@ def prepare(version, date):
 
     url = GITHUB + repository()
     if current == UNRELEASED:
-        link = f"{url}/releases/tag/v{version}"
+        link = f"{url}/releases/tag/{version}"
     else:
-        link = f"{url}/compare/v{current}...v{version}"
-    links = f"[Unreleased]: {url}/compare/v{version}...HEAD\n[{version}]: {link}"
+        link = f"{url}/compare/{current}...{version}"
+    links = f"[Unreleased]: {url}/compare/{version}...HEAD\n[{version}]: {link}"
     text, replaced = re.subn(
         r"^\[Unreleased\]: .*$", links, text, flags=re.MULTILINE
     )
