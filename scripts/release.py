@@ -24,12 +24,14 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
-ICON = ROOT / ".claude-plugin" / "icon.png"
+PLUGIN_ROOT = ROOT / "skills" / "cheems"
+PLUGIN = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+ICON = PLUGIN_ROOT / ".claude-plugin" / "icon.png"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 GEMINI = ROOT / "gemini-extension.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 README = ROOT / "README.md"
+PLUGIN_README = PLUGIN_ROOT / "README.md"
 
 # Gemini CLI requires a version, so this one stands for "not released yet".
 # The plugin manifest leaves the version out until the first release.
@@ -162,7 +164,7 @@ def package():
     plugin = read_json(PLUGIN)
     name = plugin["name"]
     label = "unreleased" if version == UNRELEASED else version
-    skills = skill_files(ROOT / plugin.pop("skills"))
+    skills = skill_files(PLUGIN_ROOT / plugin.pop("skills"))
 
     # The portal does not accept marketplace.json in the archive.
     manifests = {
@@ -177,7 +179,7 @@ def package():
             archive.writestr(manifest_name, to_json(manifest))
             archive.write(ROOT / "LICENSE", "LICENSE")
             if tool == "openai":
-                archive.write(ICON, ICON.relative_to(ROOT).as_posix())
+                archive.write(ICON, ICON.relative_to(PLUGIN_ROOT).as_posix())
             for archive_name, path in skills.items():
                 archive.write(path, archive_name)
         print(f"Built {target.relative_to(ROOT)}")
@@ -216,14 +218,16 @@ def check_committed():
 
 
 def skill_files(group):
-    """Map each file's name in an archive to its path in the repository.
+    """Map each skill file's name in an archive to its path in the repository.
 
     Only files that Git tracks are included, so that private local files
     never end up in an archive.
     """
     files = {}
     for name in sorted(git_files(group)):
-        files[f"skills/{name}"] = group / name
+        # The group folder also holds the plugin's own files, such as its README.
+        if (group / Path(name).parts[0] / "SKILL.md").is_file():
+            files[f"skills/{name}"] = group / name
     if not files:
         raise ReleaseError(f"no skills found in {group}")
     return files
@@ -233,7 +237,7 @@ def set_repository(address):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", address):
         raise ReleaseError(f"{address!r} is not an address such as OWNER/NAME")
     old = re.compile(re.escape(repository()) + r"(?![A-Za-z0-9_-])")
-    for path in (README, CHANGELOG, PLUGIN):
+    for path in (README, PLUGIN_README, CHANGELOG, PLUGIN):
         text = path.read_text(encoding="utf-8")
         path.write_text(old.sub(address, text), encoding="utf-8")
     print(f"The address is now {address}. Review the changes with git diff.")

@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `skills/cheems/`, the folder that groups the three Cheems skills.
+- `skills/cheems/`, the folder that groups the three Cheems skills. It is also the plugin folder, with its own README and license, and holds only what people install.
 - `cheems-talk` skill: the Cheems personality and Doge/Cheems talk in chat, in text only, without emoji.
 - `cheems-git` skill: applies `cheems-talk` to commits, branch names, pull requests, reviews and comments on any Git host, with optional Cheems attribution lines.
 - `cheems-bonk` skill: the bonk meme in chat, in text only.

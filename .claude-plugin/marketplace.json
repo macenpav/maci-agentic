@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "cheems",
-      "source": "./",
+      "source": "./skills/cheems",
       "description": "Doge/Cheems talk for chat, Git and pull requests, plus the bonk meme"
     }
   ]
