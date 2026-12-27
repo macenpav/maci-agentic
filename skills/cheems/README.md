@@ -21,19 +21,13 @@ All three skills use text only: no pictures and no emoji.
 
 To use the style in a whole project, add a line such as "Use Cheems talk in chat, commits and pull requests" to the project's instructions. To stop it, tell the agent to talk normally.
 
-## Installing in Claude Code
-
-```
-/plugin install cheems --marketplace macenpav/maci-agentic
-```
-
 ## Privacy and security
 
-The skills are plain text instructions. They contain no scripts, hooks or servers, and they collect and send no data.
+The skills are plain text instructions. They run nothing, and they collect and send no data.
 
 ## Support
 
-Report a problem, a question or a security concern in the [GitHub issues](https://github.com/macenpav/maci-agentic/issues). The [repository](https://github.com/macenpav/maci-agentic) has the source and how to install the skills in other agents.
+Report a problem, a question or a security concern in the [GitHub issues](https://github.com/macenpav/maci-agentic/issues). The [repository](https://github.com/macenpav/maci-agentic) has the source and a guide for other agents.
 
 ## License
 

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin's README no longer has an install command. The repository's README still has them all.
+- The examples in `cheems-talk` and `cheems-git` no longer name a settings file or a web address. The rules are the same.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
