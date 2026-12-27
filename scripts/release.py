@@ -29,13 +29,14 @@ PLUGIN_ROOT = ROOT / "skills" / "cheems"
 PLUGIN = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 GEMINI = ROOT / "gemini-extension.json"
+ANTIGRAVITY = ROOT / ".antigravity-plugin" / "plugin.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 README = ROOT / "README.md"
 PLUGIN_README = PLUGIN_ROOT / "README.md"
 OPENAI_LISTING = ROOT / "scripts" / "openai-listing.json"
 OPENAI_ICON = ROOT / "scripts" / "openai-icon.png"
 
-# Gemini CLI requires a version, so this one stands for "not released yet".
+# Google's tools require a version, so this one stands for "not released yet".
 # The plugin manifest leaves the version out until the first release.
 UNRELEASED = "0.0.0"
 NOT_RELEASED_NOTE = " No version has been released yet."
@@ -103,7 +104,7 @@ def changelog_version():
 def check():
     """Return the current version, or raise if the files disagree."""
     plugin = read_json(PLUGIN)
-    gemini = read_json(GEMINI)
+    google = {path: read_json(path) for path in (GEMINI, ANTIGRAVITY)}
     entry = read_json(MARKETPLACE)["plugins"][0]
     problems = []
 
@@ -114,15 +115,17 @@ def check():
             f"plugin.json has version {plugin.get('version')}, "
             f"the changelog has {released}"
         )
-    if gemini["version"] != current:
-        problems.append(
-            f"gemini-extension.json has version {gemini['version']}, "
-            f"expected {current}"
-        )
+    for path, manifest in google.items():
+        if manifest["version"] != current:
+            problems.append(
+                f"{path.relative_to(ROOT)} has version {manifest['version']}, "
+                f"expected {current}"
+            )
     if "version" in entry:
         problems.append("marketplace.json must not repeat the version")
     for field in ("name", "description"):
-        if not plugin[field] == gemini[field] == entry[field]:
+        values = [manifest[field] for manifest in (plugin, entry, *google.values())]
+        if len(set(values)) != 1:
             problems.append(f"the manifests have different values for {field}")
     listing = read_json(OPENAI_LISTING)
     for field, limit in OPENAI_LIMITS.items():
@@ -200,12 +203,11 @@ def prepare(version, date):
         if key == "name":
             plugin["version"] = version
     plugin["version"] = version
-    gemini = read_json(GEMINI)
-    gemini["version"] = version
 
     CHANGELOG.write_text(text, encoding="utf-8")
     write_json(PLUGIN, plugin)
-    write_json(GEMINI, gemini)
+    for path in (GEMINI, ANTIGRAVITY):
+        write_json(path, {**read_json(path), "version": version})
     check()
     print(f"Version {version} is set. Review the changes with git diff.")
 
@@ -294,7 +296,7 @@ def set_repository(address):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", address):
         raise ReleaseError(f"{address!r} is not an address such as OWNER/NAME")
     old = re.compile(re.escape(repository()) + r"(?![A-Za-z0-9_-])")
-    for path in (README, PLUGIN_README, CHANGELOG, PLUGIN):
+    for path in (README, PLUGIN_README, CHANGELOG, PLUGIN, ANTIGRAVITY):
         text = path.read_text(encoding="utf-8")
         path.write_text(old.sub(address, text), encoding="utf-8")
     print(f"The address is now {address}. Review the changes with git diff.")

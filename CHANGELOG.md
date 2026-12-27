@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A manifest for Antigravity, `.antigravity-plugin/plugin.json`, and the command to install the plugin there.
+
 ### Changed
 
 - The OpenAI archive that `scripts/release.py` builds now has a Codex manifest with the listing texts from `scripts/openai-listing.json`, and a smaller icon, `scripts/openai-icon.png`.
