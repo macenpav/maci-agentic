@@ -56,6 +56,25 @@ Each role starts with a clean context and ends by writing a handoff in `.ai/hand
 
 **Content without a plan:** start `claude --agent contributor`, give it your sources and say what to write. It checks each change lightly and records it. When you say the batch is complete, the Reviewer checks everything once.
 
+## Rules by subject
+
+A role's skills say how it works. These skills hold the rules for one subject, and any role loads one when its task touches that subject. Choose them under `skills` in the profile.
+
+| Skill | Rules for |
+|---|---|
+| `follow-style` | Names, terms, file names and the prose linter |
+| `link-pages` | Which link to use, and links that survive a move or another address |
+| `organize-pages` | Adding, moving and removing pages and images |
+| `draw-diagrams` | Mermaid diagrams that are accessible and look alike |
+| `edit-notebooks` | Jupyter notebooks that are published with their saved output |
+| `write-myst` | MyST Markdown in Sphinx, and converting reStructuredText |
+| `check-docs-build` | Builds without new warnings, and how much to test |
+| `release-docs` | New versions, and old ones that stay as they are |
+| `maintain-build` | Scripts, dependencies and shared settings |
+| `update-tracker` | Issues and the text of the pull request |
+
+They hold only general rules. Names, addresses and limits of your project belong in your own project skills.
+
 ## Change the way of working
 
 - **Settings** belong in `.ai/profile.toml`. The [example](profile.example.toml) explains them.
@@ -68,7 +87,7 @@ The roles' limits, such as "never push" or "never edit a protected path", are in
 
 ## Develop
 
-Roles are in `roles/`, and their skills are in `skills/`. Role files name tools and models in general words, and `harness.py` translates them for Claude Code. A role starts with at most three skills.
+Roles are in `roles/`, and their skills are in `skills/`. Rules by subject are in `skills/` too, and the documentation profile names them all. Role files name tools and models in general words, and `harness.py` translates them for Claude Code. A role starts with at most three skills.
 
 ```sh
 python3 -m unittest discover harness/tests
