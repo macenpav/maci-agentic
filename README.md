@@ -21,9 +21,17 @@ All three skills use text only: no pictures and no emoji. They follow the open [
 
 To use the style in a whole project, add a line such as "Use Cheems talk in chat, commits and pull requests" to the project's instructions. To stop it, tell the agent to talk normally.
 
+## Other skills
+
+These skills are not part of the `cheems` plugin. Install them with npx or by hand, as described below.
+
+| Skill | What it does | Language |
+|---|---|---|
+| [animal-figure-placement](skills/design/animal-figure-placement/SKILL.md) | Helps to plan and check the pose, anatomy, scale, support and movement of animals and animal mascots in images, animation and 3D | Czech |
+
 ## Installing
 
-All three skills come together. If a command cannot find the repository, check that your Git is signed in to a GitHub account that has access to it.
+All three Cheems skills come together. If a command cannot find the repository, check that your Git is signed in to a GitHub account that has access to it.
 
 ### Claude Code
 
@@ -79,6 +87,8 @@ mkdir -p ~/.claude/skills
 ln -s "$PWD"/skills/cheems/cheems-* ~/.claude/skills/
 ```
 
+To link a skill from another group, such as `skills/design/`, use its folder instead: `skills/design/animal-figure-placement`.
+
 Links follow later changes to this repository. To copy the skills instead, use `cp -R skills/cheems/cheems-*` with the same target folder.
 
 ## Privacy and security
@@ -91,7 +101,7 @@ Report a problem, a question or a security concern in the [GitHub issues](https:
 
 ## Maintaining
 
-The skills live only in `skills/`, in one folder per group. The Cheems skills are in `skills/cheems/`, which is also the plugin folder: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
+The skills live only in `skills/`, in one folder per group. The design skills are in `skills/design/`. The Cheems skills are in `skills/cheems/`, which is also the plugin folder: people who install the plugin get only that folder, so it has its own README and license and holds no scripts. Keep commands, install steps and names of settings files out of its texts too, because plugin directories can refuse them. These files make the skills installable:
 
 | File | Used by |
 |---|---|

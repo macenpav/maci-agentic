@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `animal-figure-placement` skill, in Czech, in the new group `skills/design/`: plans and checks the pose, anatomy and movement of animals and animal mascots. It is not part of the `cheems` plugin.
+
 ## [0.1.1] - 2026-12-27
 
 ### Changed
