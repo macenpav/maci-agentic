@@ -95,6 +95,20 @@ class HarnessTest(unittest.TestCase):
         self.assertIn("`api-rules`", self.file(".claude/agents/reviewer.md").read_text())
         self.assertEqual(skill.read_text(), "mine")
 
+    def test_subject_skills_are_chosen_in_the_profile(self):
+        self.write_profile(EXAMPLE.replace("\nskills = []", '\nskills = ["draw-diagrams", "write-myst"]'))
+        self.assert_works("apply")
+        self.assertIn("`draw-diagrams`, `write-myst`", self.file(".claude/agents/builder.md").read_text())
+        self.assertTrue(self.file(".claude/skills/write-myst/convert.md").is_file())
+        self.assertFalse(self.file(".claude/skills/link-pages").exists())
+        self.write_profile(EXAMPLE.replace("\nskills = []", '\nskills = ["no-such-skill"]'))
+        self.assert_refused("the skill no-such-skill does not exist", "apply")
+        self.write_profile(EXAMPLE.replace("\nskills = []", '\nskills = ["plan-task"]'))
+        self.assert_refused("plan-task already comes with its role", "apply")
+        self.write_profile(EXAMPLE)
+        self.assert_works("apply")
+        self.assertFalse(self.file(".claude/skills/draw-diagrams").exists())
+
     def test_files_of_the_project_are_never_replaced(self):
         agent = self.file(".claude/agents/builder.md")
         agent.parent.mkdir(parents=True)
@@ -175,7 +189,9 @@ class ContentTest(unittest.TestCase):
                 ]
                 self.assertTrue(any(f"`{name}`" in text for text in texts), f"{path.stem}: {name}")
         skills = {path.name for path in (harness.HARNESS / "skills").iterdir()}
-        self.assertEqual(used, skills)
+        self.assertLessEqual(used, skills)
+        for name in skills - used:
+            self.assertIn(f'"{name}"', DOCUMENTATION, "no role or profile names this skill")
         for name in skills:
             text = (harness.HARNESS / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
             header = re.match(r"---\nname: (.+)\ndescription: (.+)\n---\n", text)

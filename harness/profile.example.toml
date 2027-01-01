@@ -11,6 +11,9 @@ roles = ["architect", "builder", "reviewer"]
 # "batch": all tasks are built, then all are reviewed, without questions.
 mode = "task"
 
+# Rules by subject from the harness. harness/README.md lists them.
+skills = []
+
 # Skills that the project itself keeps in .claude/skills/, by folder name.
 # Every role is told that they exist, and loads one when a task needs it.
 project_skills = []

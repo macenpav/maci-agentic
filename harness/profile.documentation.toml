@@ -8,7 +8,15 @@ project = "example-docs"
 roles = ["architect", "builder", "writer", "contributor", "reviewer"]
 mode = "task"
 
-# Write these for your project, for example: "page-types", "linking".
+# Rules by subject that come with the harness. Add the ones that fit:
+#   "draw-diagrams"   diagrams written in Mermaid
+#   "edit-notebooks"  Jupyter notebooks published with their saved output
+#   "write-myst"      a Sphinx site with pages in MyST Markdown
+#   "release-docs"    documentation that keeps several released versions
+#   "update-tracker"  an issue tracker that the roles keep up to date
+skills = ["follow-style", "link-pages", "organize-pages", "check-docs-build", "maintain-build"]
+
+# Write these for your project, for example: "product-names", "page-types".
 project_skills = []
 
 [approval]

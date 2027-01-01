@@ -86,6 +86,7 @@ PATHS = (is_text_list, "a list of paths")
 SETTINGS = {
     "project": TEXT,
     "roles": (is_name_list, "a list of different role names"),
+    "skills": (is_name_list, "a list of different skill names"),
     "project_skills": (is_name_list, "a list of different skill names"),
     "mode": (lambda v: v in ("task", "batch"), '"task" or "batch"'),
     "approval": {
@@ -182,9 +183,10 @@ def claude_role(role, profile):
         "already in your context, load it with the Skill tool before you do "
         "anything else.",
     ]
-    if profile.get("project_skills"):
-        names = ", ".join(f"`{name}`" for name in profile["project_skills"])
-        lines += ["", f"This project's own skills: {names}. Load one when the task touches its subject."]
+    subjects = profile.get("skills", []) + profile.get("project_skills", [])
+    if subjects:
+        names = ", ".join(f"`{name}`" for name in subjects)
+        lines += ["", f"This project's rules by subject: {names}. Load one when the task touches its subject."]
     return "\n".join(lines) + "\n"
 
 
@@ -198,6 +200,11 @@ def build(project, profile):
             raise HarnessError(f"{name} preloads more than {MAX_PRELOADED} skills")
         skills += role["skills"] + role.get("on_demand", [])
         files[f"{AGENTS}/{name}.md"] = claude_role(role, profile).encode()
+
+    for name in profile.get("skills", []):
+        if name in skills:
+            raise HarnessError(f"{name} already comes with its role, remove it from skills")
+    skills += profile.get("skills", [])
 
     for name in sorted(set(skills)):
         folder = HARNESS / "skills" / name
