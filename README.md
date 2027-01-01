@@ -83,7 +83,7 @@ Links follow later changes to this repository. To copy the skills instead, use `
 
 ## Harness
 
-The [harness](harness/README.md) is a separate part of this repository. It gives a project a small team of coding agents, an Architect, a Builder and a Reviewer, built from one settings file. It is a first version for Claude Code and is not part of the `cheems` plugin.
+The [harness](harness/README.md) is a separate part of this repository. It gives a project a small team of coding agents, built from one settings file: an Architect, a Builder and a Reviewer, plus a Writer and a Contributor for documentation. It is a first version for Claude Code and is not part of the `cheems` plugin.
 
 ## Privacy and security
 

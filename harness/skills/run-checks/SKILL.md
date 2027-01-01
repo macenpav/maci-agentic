@@ -12,8 +12,9 @@ The profile lists the commands under `[checks]`.
 | While building | `quick` |
 | Before a handoff | `quick`, plus the commands the task names |
 | In a review | `review`, plus the commands the task names |
+| When closing the work | `final`, once |
 
-If `review` is missing, use `quick`. If the profile has no fitting check, say so. Do not invent a command and present it as the project's check.
+A Contributor runs only `content` after each change. If `content` or `review` is missing, use `quick`. If `final` is missing, use `review`. If the profile has no fitting check, say so. Do not invent a command and present it as the project's check.
 
 ## When a check fails
 

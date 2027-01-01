@@ -28,6 +28,7 @@ SKILLS = ".claude/skills"
 CORE_ROLES = {"architect", "builder", "reviewer"}
 MAX_PRELOADED = 3
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._\[\]-]*")
 
 # Role files name models and tools in general words. These are the names that
@@ -70,18 +71,33 @@ def is_name_list(value):
     )
 
 
+def pattern(*names):
+    """Return the rule for a text that may contain the given placeholders."""
+    known = ", ".join(f"{{{name}}}" for name in names)
+    return (
+        lambda value: is_text(value) and set(PLACEHOLDER.findall(value)) <= set(names),
+        f"a text with no other placeholders than {known}",
+    )
+
+
 # Every setting of the profile: its test, and what the test expects.
 TEXT = (is_text, "a text")
+PATHS = (is_text_list, "a list of paths")
 SETTINGS = {
     "project": TEXT,
     "roles": (is_name_list, "a list of different role names"),
     "project_skills": (is_name_list, "a list of different skill names"),
+    "mode": (lambda v: v in ("task", "batch"), '"task" or "batch"'),
     "approval": {
         "tasks": (lambda v: v in ("each", "plan", "none"), '"each", "plan" or "none"')
     },
-    "git": {"branch": TEXT, "commit": TEXT},
-    "checks": {"quick": TEXT, "review": TEXT},
-    "paths": {"protected": (is_text_list, "a list of paths")},
+    "git": {
+        "branch": pattern("name", "key"),
+        "content_branch": pattern("name", "key"),
+        "commit": pattern("type", "summary", "id", "name", "key"),
+    },
+    "checks": {"content": TEXT, "quick": TEXT, "review": TEXT, "final": TEXT},
+    "paths": {"content": PATHS, "protected": PATHS},
     "models": None,  # One entry for each role, checked in read_profile.
 }
 REQUIRED = ("project", "roles", "approval.tasks", "git.branch", "git.commit")
@@ -122,6 +138,10 @@ def read_profile(project):
             problems.append(f"there is no role {role}")
     for role in sorted(CORE_ROLES - set(roles)):
         problems.append(f"the role {role} is required")
+    if "contributor" in roles:
+        for key, name in (("git", "content_branch"), ("paths", "content")):
+            if not profile.get(key, {}).get(name):
+                problems.append(f"the role contributor needs {key}.{name}")
     for role, model in profile.get("models", {}).items():
         if role not in roles:
             problems.append(f"models.{role} is not one of the project's roles")
@@ -136,11 +156,10 @@ def claude_role(role, profile):
     """Return the role as an agent file for Claude Code."""
     tools = []
     for tool in role["tools"]:
-        if tool == "delegate":
-            others = [name for name in profile["roles"] if name != role["name"]]
-            tools.append(f"Agent({', '.join(others)})")
-        else:
-            tools += CLAUDE_TOOLS[tool]
+        tools += CLAUDE_TOOLS[tool]
+    others = [name for name in role.get("starts", []) if name in profile["roles"]]
+    if others:
+        tools.append(f"Agent({', '.join(others)})")
     model = profile.get("models", {}).get(role["name"], CLAUDE_MODELS[role["model"]])
     preloaded = role["skills"]
     names = ", ".join(f"`{name}`" for name in preloaded)

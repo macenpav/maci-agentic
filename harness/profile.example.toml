@@ -1,9 +1,15 @@
 # The project's settings for the harness. Copy this file to .ai/profile.toml.
+# For a documentation project, start from profile.documentation.toml instead.
 
 project = "example-shop"
 
-# The roles this project uses. More will follow.
+# The roles this project uses. These three are always needed.
+# More: "writer", "contributor".
 roles = ["architect", "builder", "reviewer"]
+
+# "task": each task is built, reviewed and committed before the next one.
+# "batch": all tasks are built, then all are reviewed, without questions.
+mode = "task"
 
 # Skills that the project itself keeps in .claude/skills/, by folder name.
 # Every role is told that they exist, and loads one when a task needs it.
@@ -15,12 +21,17 @@ project_skills = []
 tasks = "each"
 
 [git]
-branch = "task/{id}-{name}"
+# One branch for each piece of work. Patterns can use {name}, a short name for
+# the work, and {key}, its key in your issue tracker. The commit pattern can
+# also use {type}, {summary} and {id}, the number of the task.
+branch = "work/{name}"
 commit = "{type}: {summary} (task {id})"
 
 [checks]
+# quick: while building. review: before a commit. final: once, at the end.
 quick = "npm test"
 review = "npm run lint && npm test"
+final = "npm run verify"
 
 [paths]
 # No role may edit these.

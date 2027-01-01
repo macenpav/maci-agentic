@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import harness  # noqa: E402
 
 EXAMPLE = (harness.HARNESS / "profile.example.toml").read_text(encoding="utf-8")
+DOCUMENTATION = (harness.HARNESS / "profile.documentation.toml").read_text(encoding="utf-8")
 
 
 class HarnessTest(unittest.TestCase):
@@ -56,6 +57,28 @@ class HarnessTest(unittest.TestCase):
         builder = self.file(".claude/agents/builder.md").read_text()
         self.assertNotIn("Agent(", builder)
         self.assertTrue(self.file(".claude/skills/commit-task/SKILL.md").is_file())
+
+    def test_only_the_skills_of_the_chosen_roles_are_written(self):
+        self.assert_works("apply")
+        self.assertFalse(self.file(".claude/agents/writer.md").exists())
+        self.assertFalse(self.file(".claude/skills/content-batch").exists())
+        self.write_profile(DOCUMENTATION)
+        self.assert_works("apply")
+        self.assert_works("check")
+        contributor = self.file(".claude/agents/contributor.md").read_text()
+        self.assertIn("Agent(reviewer)", contributor)
+        architect = self.file(".claude/agents/architect.md").read_text()
+        self.assertIn("Agent(builder, writer, reviewer)", architect)
+        self.assertTrue(self.file(".claude/skills/review-change/content.md").is_file())
+        self.write_profile(EXAMPLE)
+        self.assert_works("apply")
+        self.assertFalse(self.file(".claude/skills/content-batch").exists())
+
+    def test_the_contributor_needs_its_settings(self):
+        self.write_profile(DOCUMENTATION.replace('content = ["docs/**"]', ""))
+        self.assert_refused("contributor needs paths.content", "apply")
+        self.write_profile(DOCUMENTATION.replace('content_branch = "content/{name}"', ""))
+        self.assert_refused("contributor needs git.content_branch", "apply")
 
     def test_a_model_can_be_changed(self):
         self.write_profile(EXAMPLE.replace('# builder = "opus"', 'builder = "haiku"'))
@@ -125,6 +148,8 @@ class HarnessTest(unittest.TestCase):
             '# builder = "opus"': ('pilot = "opus"', "models.pilot is not one of"),
             'quick = "npm test"': ("quick = 3", "checks.quick must be a text"),
             "[git]": ("[git", "not valid TOML"),
+            'mode = "task"': ('mode = "fast"', "mode must be"),
+            'branch = "work/{name}"': ('branch = "work/{slug}"', "git.branch must be a text with no other"),
         }
         for old, (new, message) in cases.items():
             with self.subTest(message):
@@ -143,6 +168,12 @@ class ContentTest(unittest.TestCase):
             self.assertEqual(role["name"], path.stem)
             self.assertLessEqual(len(role["skills"]), harness.MAX_PRELOADED)
             used.update(role["skills"], role.get("on_demand", []))
+            for name in role.get("on_demand", []):
+                texts = [role["instructions"]] + [
+                    (harness.HARNESS / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+                    for skill in role["skills"]
+                ]
+                self.assertTrue(any(f"`{name}`" in text for text in texts), f"{path.stem}: {name}")
         skills = {path.name for path in (harness.HARNESS / "skills").iterdir()}
         self.assertEqual(used, skills)
         for name in skills:
