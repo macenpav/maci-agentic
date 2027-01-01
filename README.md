@@ -81,6 +81,10 @@ ln -s "$PWD"/skills/cheems/cheems-* ~/.claude/skills/
 
 Links follow later changes to this repository. To copy the skills instead, use `cp -R skills/cheems/cheems-*` with the same target folder.
 
+## Harness
+
+The [harness](harness/README.md) is a separate part of this repository. It gives a project a small team of coding agents, built from one settings file: an Architect, a Builder and a Reviewer, plus a Writer and a Contributor for documentation. It is a first version for Claude Code and is not part of the `cheems` plugin.
+
 ## Privacy and security
 
 The skills are plain text instructions. They contain no scripts, hooks or servers, and they collect and send no data. The script in `scripts/` is only for making releases, and no skill uses it.

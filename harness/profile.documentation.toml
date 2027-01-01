@@ -1,0 +1,32 @@
+# The harness settings for a documentation project. Copy this file to
+# .ai/profile.toml. profile.example.toml explains the settings in more detail.
+
+project = "example-docs"
+
+# The Writer does planned content. The Contributor adds content with you
+# continuously, without a plan. The Builder does the site itself.
+roles = ["architect", "builder", "writer", "contributor", "reviewer"]
+mode = "task"
+
+# Write these for your project, for example: "page-types", "linking".
+project_skills = []
+
+[approval]
+tasks = "plan"
+
+[git]
+branch = "work/{name}"
+content_branch = "content/{name}"
+commit = "{type}: {summary} (task {id})"
+
+[checks]
+# content: after each change of the Contributor, so keep it fast.
+content = "make lint"
+quick = "make lint html"
+review = "make strict"
+final = "make verify"
+
+[paths]
+# The only paths that the Contributor may change.
+content = ["docs/**"]
+protected = [".env"]

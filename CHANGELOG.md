@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `harness/`, the first version of a configurable team of coding agents for Claude Code: the roles Architect, Builder, Writer, Contributor and Reviewer, eleven skills that hold their way of working, two example profiles, a settings file for each project, and `harness.py`, which writes the roles and skills into a project and checks them. It is not part of the `cheems` plugin.
+
 ## [0.1.1] - 2026-12-27
 
 ### Changed
